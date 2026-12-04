@@ -5,8 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/build.yml'
-      - 'micakee-android-recipes-detail-source.zip'
-      - 'MiCakee-mold-calculator-height-editable.zip'
+      - 'MiCakee-admin-update-source.zip'
 
 permissions:
   contents: read
@@ -25,34 +24,24 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle 8.9
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.10.2'
 
-      - name: Extract corrected Android project
+      - name: Extract updated project
         run: |
           mkdir -p project
-          unzip -o micakee-android-recipes-detail-source.zip -d project
+          unzip -o MiCakee-admin-update-source.zip -d project
+          test -f project/micakee_src_review/settings.gradle.kts
+          test -f project/micakee_src_review/app/build.gradle.kts
 
-      - name: Verify Android project
-        run: |
-          test -f project/settings.gradle.kts
-          test -f project/build.gradle.kts
-          test -f project/app/build.gradle.kts
-          test -f project/app/src/main/java/com/micakee/app/MainActivity.kt
+      - name: Build APK
+        run: gradle -p project/micakee_src_review assembleDebug --no-daemon --stacktrace
 
-      - name: Build debug APK
-        run: gradle -p project assembleDebug --no-daemon --stacktrace
-
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MiCakee-recipes-fixed-debug-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          name: MiCakee-admin-update-debug-APK
+          path: project/micakee_src_review/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-
-          
-          
-
-
